@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>情侣吵架AI法官</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+            gap: 20px;
+        }
+        
+        .input-box {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        .input-box h2 {
+            margin-bottom: 15px;
+            color: #444;
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-box h2 i {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .him h2 {
+            color: #3498db;
+        }
+        
+        .her h2 {
+            color: #e84393;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            resize: vertical;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #6a11cb;
+        }
+        
+        .submit-btn {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 10px rgba(106, 17, 203, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(106, 17, 203, 0.4);
+        }
+        
+        .result-section {
+            padding: 30px;
+            display: none;
+        }
+        
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .verdict-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #444;
+        }
+        
+        .responsibility-chart {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .chart-container {
+            width: 300px;
+            height: 300px;
+            position: relative;
+        }
+        
+        .chart-info {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .responsibility-bar {
+            display: flex;
+            height: 40px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 30px 0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .his-responsibility {
+            background: #3498db;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .her-responsibility {
+            background: #e84393;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .judge-reason {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #6a11cb;
+        }
+        
+        .judge-advice {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .reset-btn {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .reset-btn button {
+            background: #95a5a6;
+            box-shadow: 0 4px 10px rgba(149, 165, 166, 0.3);
+        }
+        
+        .reset-btn button:hover {
+            box-shadow: 0 6px 15px rgba(149, 165, 166, 0.4);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+        }
+        
+        @media (max-width: 768px) {
+            .input-section {
+                flex-direction: column;
+            }
+            
+            .input-box {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>👨‍⚖️ 情侣吵架AI法官</h1>
+            <p>输入双方的争吵内容，让AI法官做出公正的"判决"</p >
+        </header>
+        
+        <div class="input-section">
+            <div class="input-box him">
+                <h2><i>👨</i> 他的观点</h2>
+                <textarea id="his-opinion" placeholder="请描述他的观点和理由..."></textarea>
+            </div>
+            
+            <div class="input-box her">
+                <h2><i>👩</i> 她的观点</h2>
+                <textarea id="her-opinion" placeholder="请描述她的观点和理由..."></textarea>
+            </div>
+        </div>
+        
+        <div class="submit-btn">
+            <button id="judge-btn">👨‍⚖️ 请求AI法官判决</button>
+        </div>
+        
+        <div class="result-section" id="result-section">
+            <h2 class="verdict-title">⚖️ AI法官判决结果</h2>
+            
+            <div class="responsibility-bar">
+                <div class="his-responsibility" id="his-responsibility-bar" style="width: 50%;">他的责任: 50%</div>
+                <div class="her-responsibility" id="her-responsibility-bar" style="width: 50%;">她的责任: 50%</div>
+            </div>
+            
+            <div class="judge-reason">
+                <h3>📋 判决理由</h3>
+                <p id="judge-reason-text">根据双方陈述，AI法官认为...</p >
+            </div>
+            
+            <div class="judge-advice">
+                <h3>💡 和好建议</h3>
+                <p id="judge-advice-text">建议双方...</p >
+            </div>
+            
+            <div class="reset-btn">
+                <button id="reset-btn">🔄 重新判决</button>
+            </div>
+        </div>
+        
+        <footer>
+            <p>免责声明：本网站仅供娱乐，判决结果不代表专业意见，请勿作为实际决策依据</p >
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const judgeBtn = document.getElementById('judge-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultSection = document.getElementById('result-section');
+            const hisOpinionInput = document.getElementById('his-opinion');
+            const herOpinionInput = document.getElementById('her-opinion');
+            const hisResponsibilityBar = document.getElementById('his-responsibility-bar');
+            const herResponsibilityBar = document.getElementById('her-responsibility-bar');
+            const judgeReasonText = document.getElementById('judge-reason-text');
+            const judgeAdviceText = document.getElementById('judge-advice-text');
+            
+            // 模拟AI法官判决逻辑
+            function aiJudge(hisOpinion, herOpinion) {
+                // 简单的文本分析逻辑（实际应用中可以使用更复杂的NLP技术）
+                const hisWords = hisOpinion.toLowerCase().split(/\s+/).length;
+                const herWords = herOpinion.toLowerCase().split(/\s+/).length;
+                
+                // 检测关键词
+                const apologyWords = ['对不起', '抱歉', '我的错', '我错了', 'sorry'];
+                const aggressiveWords = ['总是', '从不', '每次', '永远', '又', '还'];
+                
+                let hisApologyCount = 0;
+                let herApologyCount = 0;
+                let hisAggressiveCount = 0;
+                let herAggressiveCount = 0;
+                
+                apologyWords.forEach(word => {
+                    if (hisOpinion.includes(word)) hisApologyCount++;
+                    if (herOpinion.includes(word)) herApologyCount++;
+                });
+                
+                aggressiveWords.forEach(word => {
+                    if (hisOpinion.includes(word)) hisAggressiveCount++;
+                    if (herOpinion.includes(word)) herAggressiveCount++;
+                });
+                
+                // 计算责任比例
+                let hisResponsibility = 50; // 默认各50%
+                let herResponsibility = 50;
+                
+                // 根据关键词调整责任比例
+                if (hisApologyCount > herApologyCount) {
+                    hisResponsibility -= 10;
+                    herResponsibility += 10;
+                } else if (herApologyCount > hisApologyCount) {
+                    hisResponsibility += 10;
+                    herResponsibility -= 10;
+                }
+                
+                if (hisAggressiveCount > herAggressiveCount) {
+                    hisResponsibility += 15;
+                    herResponsibility -= 15;
+                } else if (herAggressiveCount > hisAggressiveCount) {
+                    hisResponsibility -= 15;
+                    herResponsibility += 15;
+                }
+                
+                // 确保比例在合理范围内
+                hisResponsibility = Math.max(10, Math.min(90, hisResponsibility));
+                herResponsibility = Math.max(10, Math.min(90, herResponsibility));
+                
+                // 生成判决理由
+                let reason = "";
+                if (hisResponsibility > herResponsibility) {
+                    reason = `根据双方陈述，AI法官认为他在这件事上承担主要责任(${hisResponsibility}%)。`;
+                    if (hisAggressiveCount > 0) {
+                        reason += ` 他的表述中包含较多指责性语言，这可能加剧了矛盾。`;
+                    }
+                } else if (herResponsibility > hisResponsibility) {
+                    reason = `根据双方陈述，AI法官认为她在这件事上承担主要责任(${herResponsibility}%)。`;
+                    if (herAggressiveCount > 0) {
+                        reason += ` 她的表述中包含较多指责性语言，这可能加剧了矛盾。`;
+                    }
+                } else {
+                    reason = `根据双方陈述，AI法官认为双方在这件事上责任相当(各50%)。`;
+                }
+                
+                if (hisApologyCount > 0 || herApologyCount > 0) {
+                    reason += ` 值得肯定的是，有一方已经表现出道歉的态度，这是解决问题的良好开端。`;
+                }
+                
+                // 生成和好建议
+                let advice = "";
+                if (hisResponsibility > 60 || herResponsibility > 60) {
+                    advice = `建议责任较大的一方首先道歉，并具体说明自己错在哪里。责任较小的一方也应给予宽容，接受道歉。双方可以约定一个"冷静期"，在情绪平复后再进行沟通。`;
+                } else {
+                    advice = `建议双方都退一步，尝试从对方的角度理解问题。可以约定一个时间，心平气和地讨论解决方案，而不是互相指责。记住，你们是队友，不是对手。`;
+                }
+                
+                advice += ` 沟通时使用"我感受"句式（如"当你...时，我感到..."）而不是指责对方，能更有效地解决问题。`;
+                
+                return {
+                    hisResponsibility,
+                    herResponsibility,
+                    reason,
+                    advice
+                };
+            }
+            
+            // 处理判决按钮点击
+            judgeBtn.addEventListener('click', function() {
+                const hisOpinion = hisOpinionInput.value.trim();
+                const herOpinion = herOpinionInput.value.trim();
+                
+                if (!hisOpinion || !herOpinion) {
+                    alert('请填写双方的争吵内容！');
+                    return;
+                }
+                
+                // 显示加载状态
+                judgeBtn.textContent = '法官思考中...';
+                judgeBtn.disabled = true;
+                
+                // 模拟AI处理时间
+                setTimeout(() => {
+                    const result = aiJudge(hisOpinion, herOpinion);
+                    
+                    // 更新UI显示结果
+                    hisResponsibilityBar.style.width = `${result.hisResponsibility}%`;
+                    hisResponsibilityBar.textContent = `他的责任: ${result.hisResponsibility}%`;
+                    
+                    herResponsibilityBar.style.width = `${result.herResponsibility}%`;
+                    herResponsibilityBar.textContent = `她的责任: ${result.herResponsibility}%`;
+                    
+                    judgeReasonText.textContent = result.reason;
+                    judgeAdviceText.textContent = result.advice;
+                    
+                    // 显示结果区域
+                    resultSection.classList.add('active');
+                    
+                    // 恢复按钮状态
+                    judgeBtn.textContent = '👨‍⚖️ 请求AI法官判决';
+                    judgeBtn.disabled = false;
+                }, 1500);
+            });
+            
+            // 处理重置按钮点击
+            resetBtn.addEventListener('click', function() {
+                hisOpinionInput.value = '';
+                herOpinionInput.value = '';
+                resultSection.classList.remove('active');
+                
+                // 滚动到顶部
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
